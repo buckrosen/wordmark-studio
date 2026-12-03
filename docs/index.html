@@ -46,7 +46,7 @@
 <header class="topbar">
   <a href="./" class="logo">WORDMARK STUDIO</a>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-    <span class="pill" id="pricePill">Founding Founder #1: $1 (Reg. $19 vs $65 Looka)</span>
+    <span class="pill" id="pricePill">Free SVG Favicon · Pay What It's Worth Brand Pack ($5–$39)</span>
     <select id="langSelect" aria-label="Language" style="padding:5px 8px;border-radius:999px;border:1px solid var(--border);background:#fff;font:600 0.78rem inherit;">
       <option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option>
       <option value="de">DE</option><option value="pt">PT</option><option value="ja">JA</option>
@@ -82,7 +82,12 @@
         <div>Tracking: <strong id="tVal">-0.03em</strong><input id="tRange" type="range" min="-50" max="60" step="5" value="-30"/></div>
       </div>
 
-      <button id="buyBtn" type="button" class="btn-buy">Unlock Commercial Brand ZIP — $1 (Reg. $19)</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px;">
+        <button type="button" class="pbtn pwyw-wm" data-c="500" style="text-align:center;"><strong>$5</strong><br/><span style="font-size:0.68rem;opacity:0.75;">Indie</span></button>
+        <button type="button" class="pbtn pwyw-wm active" data-c="1900" style="text-align:center;"><strong>$19</strong><br/><span style="font-size:0.68rem;opacity:0.75;">Suggested</span></button>
+        <button type="button" class="pbtn pwyw-wm" data-c="3900" style="text-align:center;"><strong>$39</strong><br/><span style="font-size:0.68rem;opacity:0.75;">Studio</span></button>
+      </div>
+      <button id="buyBtn" type="button" class="btn-buy">Download Commercial Brand ZIP — $19</button>
       <button id="freeFavBtn" type="button" class="btn-copy">Download Free Favicon SVG Preview</button>
 
       <div class="included">
@@ -123,7 +128,7 @@ const PRESETS = {
   "Seoul Modern Hangul": { font:"'Noto Serif KR', serif", bg:"#FAFAFA", surf:"#F1F5F9", fg:"#0F172A", acc:"#2563EB", mut:"#475569", w:700, t:-10, rad:10 }
 };
 let API_BASE = "";
-let state = { preset:"Bold YC Wordmark", sessionId:"", genomeId:"brand_static", priceCents:100, firstActed:false };
+let state = { preset:"Bold YC Wordmark", sessionId:"", genomeId:"brand_static", priceCents:1900, firstActed:false };
 
 function track(ev, tag = "") {
   if (!API_BASE || !state.sessionId) return;
@@ -223,7 +228,7 @@ document.getElementById("buyBtn").addEventListener("click", async () => {
     if (!comp.ok) { note.textContent = "Compile error — please retry."; return; }
     const chk = await (await fetch(API_BASE + "/api/checkout", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ session_id: state.sessionId, kit_id: comp.kit_id, tier: "single" })
+      body: JSON.stringify({ session_id: state.sessionId, kit_id: comp.kit_id, tier: "single", custom_price_cents: state.priceCents })
     })).json();
     if (chk.checkout_url) window.location.href = chk.checkout_url;
     else note.textContent = chk.error || "Checkout unavailable";
@@ -238,17 +243,17 @@ async function init() {
     API_BASE = cfg.api_base.replace(/\/$/, "");
     const b = await (await fetch(API_BASE + "/api/bootstrap?src=wordmark_studio&angle=brand")).json();
     if (b.ok) {
-      state.sessionId = b.session_id; state.genomeId = b.genome_id; state.priceCents = b.pricing.price_cents;
-      const usd = Math.round(state.priceCents/100);
-      const reg = usd < 19 ? " (Reg. $19)" : "";
-      document.getElementById("buyBtn").textContent = `Unlock Commercial Brand ZIP — $${usd}${reg}`;
-      document.getElementById("pricePill").textContent = b.pricing.escalator_active
-        ? `Founding Founder #${b.pricing.sale_number}: $${usd} (Next pays $${Math.round(b.pricing.next_price_cents/100)} · Reg. $19)`
-        : `Complete Brand Kit: $${usd}`;
+      state.sessionId = b.session_id; state.genomeId = b.genome_id;
       track("page_load", "wordmark_standalone");
     }
   } catch (e) {}
 }
+document.querySelectorAll(".pwyw-wm").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".pwyw-wm").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.priceCents = Number(b.dataset.c || 1900);
+  document.getElementById("buyBtn").textContent = `Download Commercial Brand ZIP — $${Math.round(state.priceCents/100)}`;
+}));
 init();
 </script>
 </body>
